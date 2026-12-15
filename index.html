@@ -35,31 +35,17 @@ button.ghost{background:transparent;color:var(--cy);border:1px solid var(--cy)}
 <body>
 <main>
   <section class="panel">
-    <h1>ASLAMIC REPUBLIC OF IRAN </h1>
-    <h1> HEALTH CERTIFICATE </h1>
-    
+    <h1>ICLAMIC REPUBLIC OF IRAN </h1>
+    <h1>HEALTH CERTIFICATE </h1>
     <div id="cards"></div>
-    
   </section>
 </main>
 <script>
 {
 const F=[["consignor","Consignor"],["consignee","Consignee"],["commodity","Commodity"],["weight","Weight"],["quantity","Quantity"]];
-const KEY="nor-shipment";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let d={};
-try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const q=new URLSearchParams(location.search);
-if(F.some(([k])=>q.has(k))){d={};F.forEach(([k])=>d[k]=(q.get(k)||"").slice(0,300))}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
-const cards=document.getElementById("cards"),form=document.getElementById("f");
-const render=()=>{cards.innerHTML=F.map(([k,l])=>{const v=(d[k]||"").trim();return `<div class="card"><span class="lbl">${esc(l)}</span><div class="val${v?"":" empty"}">${v?esc(v):"—"}</div></div>`}).join("")};
-form.innerHTML=F.map(([k,l])=>`<label>${esc(l)}<input id="in-${k}" name="${k}" autocomplete="off"></label>`).join("");
-F.forEach(([k])=>{const i=document.getElementById("in-"+k);i.value=d[k]||"";i.addEventListener("input",()=>{d[k]=i.value;save();render()})});
-form.addEventListener("submit",e=>e.preventDefault());
-document.getElementById("clear").addEventListener("click",()=>{d={};F.forEach(([k])=>document.getElementById("in-"+k).value="");save();render()});
-document.getElementById("copy").addEventListener("click",async e=>{const b=e.currentTarget;const t="NOR\n"+F.map(([k,l])=>`${l}: ${d[k]||""}`).join("\n");try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(err){b.textContent="Copy failed"}setTimeout(()=>b.textContent="Copy as text",1500)});
-render();
+document.getElementById("cards").innerHTML=F.map(([k,l])=>{const v=(q.get(k)||"").trim().slice(0,300);return `<div class="card"><span class="lbl">${esc(l)}</span><div class="val${v?"":" empty"}">${v?esc(v):"—"}</div></div>`}).join("");
 }
 </script>
 </body>
