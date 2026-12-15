@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nor shipment info</title>
+<meta name="claude:search" content="A Nor shipment info page on a dark navy gradient with glowing cyan cards. It shows consignor, consignee, commodity, weight and quantity, which the viewer can edit in a small form below the cards. Similar to a shipping label or cargo summary card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--cy:#22d3ee;--ink:#f1f7ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;background:linear-gradient(160deg,#0a1a3f 0%,#071230 45%,#020818 100%);background-attachment:fixed;display:flex;justify-content:center;padding:28px 16px 48px;overflow-x:clip}
+main{width:100%;max-width:560px}
+.panel{background:rgba(255,255,255,.05);border:1px solid rgba(34,211,238,.18);border-radius:22px;padding:28px 20px 24px;backdrop-filter:blur(8px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+h1{margin:0;text-align:center;color:var(--cy);font-size:52px;line-height:1.05;font-weight:800;text-shadow:0 0 18px rgba(34,211,238,.55)}
+.ar{text-align:center;color:var(--cy);font-size:22px;margin:4px 0 2px;opacity:.9}
+.sub{text-align:center;color:#9fb6d6;margin:0 0 22px;font-size:15px}
+.card{position:relative;border:1.5px solid var(--cy);border-radius:16px;padding:14px 18px 16px 34px;margin-top:14px;background:rgba(6,20,48,.6);box-shadow:0 0 14px rgba(34,211,238,.35),inset 0 0 10px rgba(34,211,238,.08)}
+.card::before{content:"";position:absolute;left:14px;top:50%;transform:translateY(-50%);border-style:solid;border-width:7px 0 7px 10px;border-color:transparent transparent transparent var(--cy);filter:drop-shadow(0 0 4px var(--cy))}
+.lbl{display:block;text-align:right;color:var(--cy);font-weight:600;font-size:14px;margin-bottom:4px}
+.val{color:#fff;font-size:19px;font-weight:600;overflow-wrap:anywhere;min-height:1.5em}
+.val.empty{color:#5d7394;font-weight:400}
+details{margin-top:22px;color:#9fb6d6}
+summary{cursor:pointer;color:var(--cy);font-weight:600;padding:10px 0;min-height:44px}
+form{display:grid;gap:10px;margin-top:6px}
+label{font-size:14px;display:grid;gap:4px}
+input{font:16px Rubik,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid rgba(34,211,238,.4);background:#06142f;color:#fff;min-height:44px}
+input:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button{font:600 15px Rubik,sans-serif;min-height:44px;border-radius:10px;border:0;background:var(--cy);color:#04122b;cursor:pointer;padding:0 16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button.ghost{background:transparent;color:var(--cy);border:1px solid var(--cy)}
+</style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <h1>ASLAMIC REPUBLIC OF IRAN </h1>
+    <h1> HEALTH CERTIFICATE </h1>
+    
+    <div id="cards"></div>
+    
+  </section>
+</main>
+<script>
+{
+const F=[["consignor","Consignor"],["consignee","Consignee"],["commodity","Commodity"],["weight","Weight"],["quantity","Quantity"]];
+const KEY="nor-shipment";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let d={};
+try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const q=new URLSearchParams(location.search);
+if(F.some(([k])=>q.has(k))){d={};F.forEach(([k])=>d[k]=(q.get(k)||"").slice(0,300))}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+const cards=document.getElementById("cards"),form=document.getElementById("f");
+const render=()=>{cards.innerHTML=F.map(([k,l])=>{const v=(d[k]||"").trim();return `<div class="card"><span class="lbl">${esc(l)}</span><div class="val${v?"":" empty"}">${v?esc(v):"—"}</div></div>`}).join("")};
+form.innerHTML=F.map(([k,l])=>`<label>${esc(l)}<input id="in-${k}" name="${k}" autocomplete="off"></label>`).join("");
+F.forEach(([k])=>{const i=document.getElementById("in-"+k);i.value=d[k]||"";i.addEventListener("input",()=>{d[k]=i.value;save();render()})});
+form.addEventListener("submit",e=>e.preventDefault());
+document.getElementById("clear").addEventListener("click",()=>{d={};F.forEach(([k])=>document.getElementById("in-"+k).value="");save();render()});
+document.getElementById("copy").addEventListener("click",async e=>{const b=e.currentTarget;const t="NOR\n"+F.map(([k,l])=>`${l}: ${d[k]||""}`).join("\n");try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(err){b.textContent="Copy failed"}setTimeout(()=>b.textContent="Copy as text",1500)});
+render();
+}
+</script>
+</body>
+</html>
