@@ -43,11 +43,11 @@ summary{cursor:pointer;color:#9fb6d6;padding:8px 0;min-height:44px}
     <form id="f">
       <div id="fields" style="display:grid;gap:12px"></div>
       <details id="adv">
-        <summary>إعداد رابط صفحة العرض</summary>
-        <label>رابط صفحة index-github.html المنشورة
-          <input id="base" class="ltr" type="url" inputmode="url" autocomplete="off" placeholder="https://username.github.io/nor/index-github.html">
+        <summary>إعداد رابط صفحة العرض (افتراضياً: noribra.github.io/Iran)</summary>
+        <label>رابط صفحة العرض المنشورة
+          <input id="base" class="ltr" type="url" inputmode="url" autocomplete="off" placeholder="https://noribra.github.io/Iran/">
         </label>
-        <p class="hint">يُحفظ تلقائياً. إذا كان هذا الملف منشوراً في نفس المجلد مع index-github.html فلا داعي لتغييره.</p>
+        <p class="hint">يُحفظ تلقائياً. لا داعي لتغييره إلا إذا نقلتِ صفحة العرض لرابط آخر.</p>
       </details>
       <div class="row">
         <button type="submit">إنشاء الرابط و QR</button>
@@ -84,7 +84,7 @@ let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
 $("fields").innerHTML=F.map(([k,l,a])=>`<label>${esc(l)} · ${esc(a)}<input id="in-${k}" name="${k}" dir="auto" autocomplete="off" maxlength="300"></label>`).join("");
 F.forEach(([k])=>{const i=$("in-"+k);i.value=d[k]||"";i.addEventListener("input",()=>{d[k]=i.value;save()})});
-const defBase=()=>/^https?:$/.test(location.protocol)?new URL("index-github.html",location.href).href:"";
+const defBase=()=>"https://noribra.github.io/Iran/";
 const base=$("base");
 let sb="";try{sb=localStorage.getItem(BKEY)||""}catch(e){}
 base.value=sb||defBase();
@@ -96,12 +96,12 @@ $("f").addEventListener("submit",ev=>{
   ev.preventDefault();showErr("");
   let u;
   try{u=new URL(base.value.trim());if(!/^https?:$/.test(u.protocol))throw 0}
-  catch(e){$("adv").open=true;base.focus();showErr("اكتب رابط صفحة العرض (index-github.html) أولاً، مثل: https://username.github.io/nor/index-github.html");return}
+  catch(e){$("adv").open=true;base.focus();showErr("اكتبي رابط صفحة العرض أولاً، مثل: https://noribra.github.io/Iran/");return}
   u.search="";u.hash="";
   const p=new URLSearchParams();
   F.forEach(([k])=>{const v=($("in-"+k).value||"").trim();if(v)p.set(k,v)});
   if(![...p.keys()].length){showErr("املأ خانة واحدة على الأقل.");return}
-  u.search=p.toString();url=u.href;
+  u.search=p.toString().replace(/\+/g,"%20");url=u.href;
   let qr;
   try{qr=qrcode(0,"M");qr.addData(url);qr.make()}catch(e){showErr("البيانات طويلة جداً لرمز QR. اختصر بعض الخانات.");return}
   const n=qr.getModuleCount(),q=4,s=Math.max(4,Math.floor(1024/(n+2*q)));
